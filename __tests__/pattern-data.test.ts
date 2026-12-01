@@ -1,19 +1,37 @@
 import { SudokuPatterns } from '../src/patterns';
 import { sudokuPatternDataMap } from '../src/pattern-data';
-import fs from 'fs';
+
+const availablePatterns = Object.keys(SudokuPatterns) as (keyof typeof SudokuPatterns)[];
 
 describe('Pattern data', () => {
-    describe('Get from map', () => {
-        it('When selected, pattern model file should exist', () => {
-            // Arrange
-            const availablePatterns = Object.keys(SudokuPatterns) as SudokuPatterns[];
-            const filePaths = availablePatterns.map((ap) => sudokuPatternDataMap[ap].filePath);
+    it.each(availablePatterns)('%s has region data for every cell', (pattern) => {
+        // Arrange
+        const { order, regions } = sudokuPatternDataMap[pattern];
 
-            // Act
-            const fileExists = filePaths.map((fp) => fs.existsSync(fp));
+        // Assert
+        expect(order).toBe(parseInt(pattern));
+        expect(regions).toHaveLength(order);
 
-            // Assert
-            expect(fileExists).not.toContain(false);
-        });
+        for (const row of regions) {
+            expect(row).toHaveLength(order);
+        }
+    });
+
+    it.each(availablePatterns)('%s regions split the board into `order` regions of `order` cells', (pattern) => {
+        // Arrange
+        const { order, regions } = sudokuPatternDataMap[pattern];
+        const regionSizes = new Map<number, number>();
+
+        // Act
+        for (const row of regions) {
+            for (const char of row) {
+                const regionId = parseInt(char, 36);
+                regionSizes.set(regionId, (regionSizes.get(regionId) ?? 0) + 1);
+            }
+        }
+
+        // Assert
+        expect([...regionSizes.keys()].sort((a, b) => a - b)).toEqual(Array.from({ length: order }, (_, i) => i));
+        expect([...regionSizes.values()].every((size) => size === order)).toBe(true);
     });
 });

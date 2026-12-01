@@ -1,65 +1,55 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import msgpack5 from 'msgpack5';
 
 type SudokuPatternModelBlock = [number, number][];
-type SudokuPatternModel = SudokuPatternModelBlock[][];
 type GetPatternModelBlockFunction = (i: number, j: number, order: number) => SudokuPatternModelBlock;
 
-/**
- * Writes pattern model to file
- * @param patternModel
- * @param order
- * @param patternName
- */
-function writeToFile(patternModel: SudokuPatternModel, patternName: string) {
-    const order = patternModel.length;
-    const filePath = path.resolve(__dirname, '..', 'pattern-models', `${order}`, `${patternName}`);
-    const buff = msgpack5().encode(patternModel);
-
-    fs.writeFile(filePath, buff.toString(`binary`), 'binary', function (err) {
-        if (err) {
-            console.log(`Failed generating pattern model file: ${filePath}`);
-            process.exit(1);
-        }
-
-        console.log(`Generated ${filePath}`);
-    });
-}
+const OUTPUT_FILE = path.resolve(__dirname, '..', 'src', 'pattern-regions.ts');
 
 /**
- * Generates pattern model
+ * Generates the region map of a pattern: one string per board row, one base-36 character per cell holding the
+ * index of the region (block) the cell belongs to. Rows and columns are implicit, so only regions are stored.
+ * Throws unless the regions partition the board into `order` regions of `order` cells each.
  * @param order order size of board side
  * @param getPatternModelBlock function that gets block's coordinates based on current coordinate
- * @returns
  */
-function generatePatternModel(order: number, getPatternModelBlock: GetPatternModelBlockFunction): SudokuPatternModel {
-    const sudokuPatternModel: SudokuPatternModel = Array.from({ length: order }, () =>
-        Array.from({ length: order }, () => [])
-    );
+function generateRegions(order: number, getPatternModelBlock: GetPatternModelBlockFunction): string[] {
+    const regionIds = new Map<string, number>();
+    const regionSizes: number[] = [];
+    const rows: string[] = [];
 
     for (let i = 0; i < order; i++) {
+        let row = '';
+
         for (let j = 0; j < order; j++) {
-            const edgeSet: Set<string> = new Set();
+            const block = getPatternModelBlock(i, j, order);
+            const key = block
+                .map(([k, l]) => k * order + l)
+                .sort((a, b) => a - b)
+                .join(',');
 
-            for (let k = 0; k < order; k++) {
-                edgeSet.add(`${k}_${j}`);
-                edgeSet.add(`${i}_${k}`);
+            if (!block.some(([k, l]) => k === i && l === j)) {
+                throw new Error(`Block of cell (${i}, ${j}) does not contain the cell itself`);
             }
 
-            for (const blockItem of getPatternModelBlock(i, j, order)) {
-                edgeSet.add(`${blockItem[0]}_${blockItem[1]}`);
+            if (!regionIds.has(key)) {
+                regionIds.set(key, regionIds.size);
+                regionSizes.push(0);
             }
 
-            edgeSet.delete(`${i}_${j}`);
-
-            sudokuPatternModel[i][j] = [...edgeSet.values()]
-                .map((index) => index.split('_').map((x) => parseInt(x)))
-                .map((pair) => [pair[0], pair[1]]);
+            const regionId = regionIds.get(key) as number;
+            regionSizes[regionId]++;
+            row += regionId.toString(36);
         }
+
+        rows.push(row);
     }
 
-    return sudokuPatternModel;
+    if (regionIds.size !== order || regionSizes.some((size) => size !== order)) {
+        throw new Error(`Expected ${order} regions of ${order} cells, got sizes [${regionSizes.join(', ')}]`);
+    }
+
+    return rows;
 }
 
 /**
@@ -2011,30 +2001,41 @@ function get12x12Ladder(i: number, j: number): SudokuPatternModelBlock {
     throw new Error('ERROR');
 }
 
-writeToFile(generatePatternModel(4, getAnyRegular), 'regular');
+const patterns: [string, number, GetPatternModelBlockFunction][] = [
+    ['4_regular', 4, getAnyRegular],
+    ['5_cross', 5, get5x5Cross],
+    ['6_brickwall', 6, get6x6Brickwall],
+    ['6_ladder', 6, get6x6Ladder],
+    ['7_diagonal', 7, get7x7Diagonal],
+    ['8_brickwall', 8, get8x8Brickwall],
+    ['8_ladder', 8, get8x8Ladder],
+    ['8_cross', 8, get8x8Cross],
+    ['9_regular', 9, getAnyRegular],
+    ['10_brickwall', 10, get10x10Brickwall],
+    ['10_ladder', 10, get10x10Ladder],
+    ['10_ladder_2', 10, get10x10Ladder2],
+    ['10_diagonal', 10, get10x10Diagonal],
+    ['10_diamond', 10, get10x10Diamond],
+    ['12_brickwall', 12, get12x12Brickwall],
+    ['12_cross', 12, get12x12Cross],
+    ['12_ladder', 12, get12x12Ladder],
+    ['12_short_and_long', 12, get12x12ShortAndLong],
+    ['16_regular', 16, getAnyRegular],
+];
 
-writeToFile(generatePatternModel(5, get5x5Cross), 'cross');
+const entries = patterns.map(([name, order, getBlock]) => {
+    const rows = generateRegions(order, getBlock).map((row) => `'${row}'`);
+    return `'${name}': [${rows.join(', ')}],`;
+});
 
-writeToFile(generatePatternModel(6, get6x6Brickwall), 'brickwall');
-writeToFile(generatePatternModel(6, get6x6Ladder), 'ladder');
+const content = `// Generated by scripts/generate-pattern-regions.ts, do not edit by hand (run \`npm run generate-pattern-regions\`).
+// Each pattern is a list of board rows; each character is the base-36 index of the region (block) of that cell.
+import { SudokuPatterns } from './patterns';
 
-writeToFile(generatePatternModel(7, get7x7Diagonal), 'diagonal');
+export const sudokuPatternRegions: { [k in keyof typeof SudokuPatterns]: readonly string[] } = {
+${entries.join('\n')}
+};
+`;
 
-writeToFile(generatePatternModel(8, get8x8Brickwall), 'brickwall');
-writeToFile(generatePatternModel(8, get8x8Ladder), 'ladder');
-writeToFile(generatePatternModel(8, get8x8Cross), 'cross');
-
-writeToFile(generatePatternModel(9, getAnyRegular), 'regular');
-
-writeToFile(generatePatternModel(10, get10x10Brickwall), 'brickwall');
-writeToFile(generatePatternModel(10, get10x10Ladder), 'ladder');
-writeToFile(generatePatternModel(10, get10x10Ladder2), 'ladder-2');
-writeToFile(generatePatternModel(10, get10x10Diagonal), 'diagonal');
-writeToFile(generatePatternModel(10, get10x10Diamond), 'diamond');
-
-writeToFile(generatePatternModel(12, get12x12Brickwall), 'brickwall');
-writeToFile(generatePatternModel(12, get12x12Cross), 'cross');
-writeToFile(generatePatternModel(12, get12x12ShortAndLong), 'short-and-long');
-writeToFile(generatePatternModel(12, get12x12Ladder), 'ladder');
-
-writeToFile(generatePatternModel(16, getAnyRegular), 'regular');
+fs.writeFileSync(OUTPUT_FILE, content);
+console.log(`Generated ${OUTPUT_FILE}`);

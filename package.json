@@ -53,7 +53,6 @@
     },
     "files": [
         "lib",
-        "pattern-models",
         "types"
     ],
     "scripts": {
@@ -65,19 +64,14 @@
         "lint": "eslint . --fix",
         "format": "prettier --write .",
         "generate-changelog": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0",
-        "generate-pattern-models": "ts-node scripts/generate-pattern-models.ts"
-    },
-    "dependencies": {
-        "msgpack5": "^6.0.2"
+        "generate-pattern-regions": "ts-node scripts/generate-pattern-regions.ts && prettier --write src/pattern-regions.ts"
     },
     "devDependencies": {
         "@rollup/plugin-replace": "^5.0.2",
         "@rollup/plugin-terser": "^0.4.0",
         "@rollup/plugin-typescript": "^11.0.0",
         "@types/jest": "^29.4.0",
-        "@types/msgpack5": "^3.4.3",
         "@types/node": "^18.13.0",
-        "@types/readable-stream": "^2.3.15",
         "@typescript-eslint/eslint-plugin": "^5.51.0",
         "@typescript-eslint/parser": "^5.51.0",
         "conventional-changelog-cli": "^2.2.2",

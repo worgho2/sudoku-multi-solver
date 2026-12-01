@@ -1,5 +1,4 @@
 .husky
 .rollup.cache
 lib
-pattern-models
 temp

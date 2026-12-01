@@ -1,10 +1,7 @@
 import SudokuSolverError from './errors';
 import { sudokuPatternDataMap } from './pattern-data';
-import { SudokuPatternModel } from './pattern-model';
 import { SudokuPatterns } from './patterns';
 import SudokuNode from './node';
-import fs from 'fs/promises';
-import msgpack5 from 'msgpack5';
 
 export default class SudokuGraph {
     nodes: SudokuNode[];
@@ -19,26 +16,31 @@ export default class SudokuGraph {
         this.pattern = data.pattern;
     }
 
-    async initialize(): Promise<void> {
+    initialize(): void {
         const patternData = sudokuPatternDataMap[this.pattern];
-        const data = await fs.readFile(patternData.filePath, 'binary');
-        const patternModel = msgpack5().decode(Buffer.from(data, 'binary')) as SudokuPatternModel;
+        const order = patternData.order;
+        const regions = patternData.regions;
 
-        if (this.board.length !== patternData.order) {
+        if (this.board.length !== order) {
             throw new SudokuSolverError('BoardAndPatternMismatch');
         }
 
-        const nodeMatrix: SudokuNode[][] = Array.from({ length: patternData.order }, (_, i) =>
-            Array.from(
-                { length: patternData.order },
-                (_, j) => new SudokuNode({ i, j, order: patternData.order, boardReference: this.board })
-            )
+        const nodeMatrix: SudokuNode[][] = Array.from({ length: order }, (_, i) =>
+            Array.from({ length: order }, (_, j) => new SudokuNode({ i, j, order, boardReference: this.board }))
         );
 
-        for (let i = 0; i < patternData.order; i++) {
-            for (let j = 0; j < patternData.order; j++) {
-                for (const neighbor of patternModel[i][j]) {
-                    nodeMatrix[i][j].addNeighbor(nodeMatrix[neighbor[0]][neighbor[1]]);
+        for (let i = 0; i < order; i++) {
+            for (let j = 0; j < order; j++) {
+                // Two cells are neighbors (can't share a digit) when they share a row, a column or a region
+                for (let k = 0; k < order; k++) {
+                    for (let l = 0; l < order; l++) {
+                        const isSelf = k === i && l === j;
+                        const isConstrained = k === i || l === j || regions[k][l] === regions[i][j];
+
+                        if (isConstrained && !isSelf) {
+                            nodeMatrix[i][j].addNeighbor(nodeMatrix[k][l]);
+                        }
+                    }
                 }
 
                 nodeMatrix[i][j].setColor(this.board[i][j] === this.emptyIdentifier ? -1 : this.board[i][j]);

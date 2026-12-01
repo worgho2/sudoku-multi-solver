@@ -35,7 +35,7 @@ export default class SudokuSolver {
             pattern: this.pattern,
         });
 
-        await graph.initialize();
+        graph.initialize();
 
         const success = this.run(graph);
 

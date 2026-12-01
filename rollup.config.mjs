@@ -8,7 +8,6 @@ function getConfig() {
 
     return {
         input: './src/index.ts',
-        external: ['msgpack5', 'fs/promises'],
         plugins: [
             replace({
                 preventAssignment: true,

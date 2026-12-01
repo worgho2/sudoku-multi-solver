@@ -4,6 +4,8 @@
 
 A simple and powerful sudoku solver that supports multiple [game patterns](./docs/supported-patterns.md) up to 16x16.
 
+Works in Node.js and in the browser, with no runtime dependencies.
+
 ## Install
 
 ```sh
