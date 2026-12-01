@@ -45,11 +45,11 @@
         }
     },
     "lint-staged": {
-        "*.ts": [
-            "npm run format",
-            "npm run lint",
-            "git add"
-        ]
+        "*.{ts,mts,cts}": [
+            "prettier --write",
+            "eslint --fix"
+        ],
+        "*.{js,mjs,json,md,yml}": "prettier --write"
     },
     "files": [
         "lib",
