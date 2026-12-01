@@ -21,8 +21,8 @@ jobs:
       tag: ${{ steps.bump.outputs.tag }}
     steps:
       # Uses the default GITHUB_TOKEN (persisted by checkout) to push, no deploy key needed
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 16
       - id: bump
@@ -40,6 +40,9 @@ jobs:
     needs: bump-version
     permissions:
       contents: write
+      # Lets the called workflow publish to npm with trusted publishing (OIDC). The trusted publisher configured on
+      # npmjs.com must be this file (bump-version.yml): npm checks the workflow that started the run
+      id-token: write
     uses: ./.github/workflows/create-release.yml
     with:
       tag: ${{ needs.bump-version.outputs.tag }}
