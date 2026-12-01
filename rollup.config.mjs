@@ -17,7 +17,7 @@ function getConfig() {
                 },
             }),
             typescript({
-                tsconfig: './tsconfig.json',
+                tsconfig: './tsconfig.build.json',
                 sourceMap: false,
                 outputToFilesystem: true,
             }),

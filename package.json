@@ -21,17 +21,27 @@
     ],
     "main": "lib/sudoku-multi-solver.js",
     "module": "lib/sudoku-multi-solver.mjs",
-    "types": "lib/src/index.d.ts",
+    "types": "types/index.d.cts",
     "exports": {
         ".": {
-            "require": "./lib/sudoku-multi-solver.js",
-            "import": "./lib/sudoku-multi-solver.mjs",
-            "types": "./lib/sudoku-multi-solver.d.ts"
+            "import": {
+                "types": "./types/index.d.mts",
+                "default": "./lib/sudoku-multi-solver.mjs"
+            },
+            "require": {
+                "types": "./types/index.d.cts",
+                "default": "./lib/sudoku-multi-solver.js"
+            }
         },
         "./development": {
-            "require": "./lib/sudoku-multi-solver.development.js",
-            "import": "./lib/sudoku-multi-solver.development.mjs",
-            "types": "./lib/sudoku-multi-solver.d.ts"
+            "import": {
+                "types": "./types/index.d.mts",
+                "default": "./lib/sudoku-multi-solver.development.mjs"
+            },
+            "require": {
+                "types": "./types/index.d.cts",
+                "default": "./lib/sudoku-multi-solver.development.js"
+            }
         }
     },
     "lint-staged": {
@@ -43,7 +53,8 @@
     },
     "files": [
         "lib",
-        "pattern-models"
+        "pattern-models",
+        "types"
     ],
     "scripts": {
         "prepare": "is-ci || husky install",
