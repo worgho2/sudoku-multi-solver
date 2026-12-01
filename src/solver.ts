@@ -47,27 +47,49 @@ export default class SudokuSolver {
     }
 
     private run(graph: SudokuGraph): boolean {
-        const node = this.getUnpaintedNodeWithHighestSaturation(graph);
+        const choice = this.getMostConstrainedNode(graph);
 
-        if (node === undefined) {
+        if (choice === undefined) {
             return true;
         }
 
-        for (const color of node.getAvailableColors()) {
-            node.setColor(color);
+        // A node with no available colors makes the loop below a no-op, so the dead end fails right away
+        for (const color of choice.availableColors) {
+            choice.node.setColor(color);
 
             if (this.run(graph)) {
                 return true;
             } else {
-                node.removeColor();
+                choice.node.removeColor();
             }
         }
 
         return false;
     }
 
-    private getUnpaintedNodeWithHighestSaturation(graph: SudokuGraph): SudokuNode | undefined {
-        const unpaintedNodes = graph.nodes.filter((n) => !n.hasColor()).sort((a, b) => b.saturation - a.saturation);
-        return unpaintedNodes.length === 0 ? undefined : unpaintedNodes[0];
+    /**
+     * Minimum remaining values (MRV): picks the unpainted node with the fewest available colors.
+     * Stops scanning early on a node with 0 (dead end) or 1 (forced) available colors.
+     */
+    private getMostConstrainedNode(graph: SudokuGraph): { node: SudokuNode; availableColors: number[] } | undefined {
+        let best: { node: SudokuNode; availableColors: number[] } | undefined;
+
+        for (const node of graph.nodes) {
+            if (node.hasColor()) {
+                continue;
+            }
+
+            const availableColors = node.getAvailableColors();
+
+            if (best === undefined || availableColors.length < best.availableColors.length) {
+                best = { node, availableColors };
+
+                if (availableColors.length <= 1) {
+                    break;
+                }
+            }
+        }
+
+        return best;
     }
 }

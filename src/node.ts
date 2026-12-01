@@ -4,7 +4,6 @@ export default class SudokuNode {
     private j: number;
     private order: number;
     private wrappedColor: number;
-    private wrappedSaturation: number;
     private neighbors: Map<string, SudokuNode>;
     private boardReference: number[][];
 
@@ -14,17 +13,12 @@ export default class SudokuNode {
         this.j = data.j;
         this.order = data.order;
         this.wrappedColor = -1;
-        this.wrappedSaturation = 0;
         this.neighbors = new Map<string, SudokuNode>();
         this.boardReference = data.boardReference;
     }
 
     get color() {
         return this.wrappedColor;
-    }
-
-    get saturation() {
-        return this.wrappedSaturation;
     }
 
     setColor(color: number) {
@@ -34,59 +28,41 @@ export default class SudokuNode {
 
         this.wrappedColor = color;
         this.boardReference[this.i][this.j] = color;
-        this.increaseNeighborsSaturation();
     }
 
     removeColor() {
         this.wrappedColor = -1;
         this.boardReference[this.i][this.j] = -1;
-        this.decreaseNeighborsSaturation();
     }
 
     hasColor() {
         return this.wrappedColor !== -1;
     }
 
-    getNeighborsColors(): number[] {
-        const colorSet = new Set<number>();
+    /**
+     * Colors 1..order not used by any neighbor. Used colors are tracked in a bitmask (bit c = color c),
+     * which avoids allocating sets on every call; orders go up to 16, so it fits in a 32-bit integer.
+     */
+    getAvailableColors(): number[] {
+        let usedColors = 0;
 
         for (const neighbor of this.neighbors.values()) {
-            if (neighbor.hasColor()) {
-                colorSet.add(neighbor.color);
+            const color = neighbor.color;
+
+            if (color >= 1 && color <= this.order) {
+                usedColors |= 1 << color;
             }
         }
 
-        return [...colorSet.values()];
-    }
+        const availableColors: number[] = [];
 
-    getAvailableColors(): number[] {
-        const colorSet = new Set<number>(Array.from({ length: this.order }, (_, i) => i + 1));
-
-        for (const color of this.getNeighborsColors()) {
-            colorSet.delete(color);
+        for (let color = 1; color <= this.order; color++) {
+            if ((usedColors & (1 << color)) === 0) {
+                availableColors.push(color);
+            }
         }
 
-        return [...colorSet.values()];
-    }
-
-    increaseSaturation() {
-        this.wrappedSaturation += 1;
-    }
-
-    decreaseSaturation() {
-        this.wrappedSaturation -= 1;
-    }
-
-    increaseNeighborsSaturation() {
-        for (const neighbor of this.neighbors.values()) {
-            neighbor.increaseSaturation();
-        }
-    }
-
-    decreaseNeighborsSaturation() {
-        for (const neighbor of this.neighbors.values()) {
-            neighbor.decreaseSaturation();
-        }
+        return availableColors;
     }
 
     addNeighbor(sudokuNode: SudokuNode) {
