@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="164" viewBox="0 0 164 164" role="img">
+<title>5x5 Cross sudoku pattern (5_cross): irregular regions</title>
+<rect width="164" height="164" fill="#ffffff"/>
+<path fill="#dbeafe" d="M2 2h32v32h-32zM34 2h32v32h-32zM66 2h32v32h-32zM2 34h32v32h-32zM34 34h32v32h-32zM98 98h32v32h-32zM130 98h32v32h-32zM66 130h32v32h-32zM98 130h32v32h-32zM130 130h32v32h-32z"/>
+<path fill="#fde68a" d="M98 2h32v32h-32zM130 2h32v32h-32zM98 34h32v32h-32zM130 34h32v32h-32zM2 66h32v32h-32zM130 66h32v32h-32zM2 98h32v32h-32zM34 98h32v32h-32zM2 130h32v32h-32zM34 130h32v32h-32z"/>
+<path fill="#bbf7d0" d="M66 34h32v32h-32zM34 66h32v32h-32zM66 66h32v32h-32zM98 66h32v32h-32zM66 98h32v32h-32z"/>
+<path d="M34 2V162M2 34H162M66 2V162M2 66H162M98 2V162M2 98H162M130 2V162M2 130H162" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M98 2V34M66 34H98M2 66H34M66 34V66M34 66H66M98 34V66M98 66H130M34 66V98M34 98H66M130 66V98M98 98H130M130 98H162M66 98V130M98 98V130M66 130H98M66 130V162" stroke="#0f172a" stroke-width="3" stroke-linecap="square"/>
+<rect x="2" y="2" width="160" height="160" fill="none" stroke="#0f172a" stroke-width="3"/>
+</svg>

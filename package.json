@@ -2,26 +2,44 @@
     "name": "sudoku-multi-solver",
     "author": "Otávio Baziewicz Filho",
     "version": "2.0.6",
-    "description": "A simple and powerful sudoku solver that supports multiple game patterns up to 16x16",
-    "homepage": "https://github.com/worgho2/sudoku-solver#readme",
+    "description": "Fast, dependency-free sudoku solver for Node.js and browsers. Solves 9x9 sudoku and 19 patterns from 4x4 to 16x16, including irregular (jigsaw) variants.",
+    "homepage": "https://github.com/worgho2/sudoku-multi-solver#readme",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/worgho2/sudoku-solver.git"
+        "url": "git+https://github.com/worgho2/sudoku-multi-solver.git"
     },
     "bugs": {
-        "url": "https://github.com/worgho2/sudoku-solver/issues"
+        "url": "https://github.com/worgho2/sudoku-multi-solver/issues"
     },
     "license": "MIT",
     "keywords": [
         "sudoku",
-        "multi",
-        "solver",
         "sudoku-solver",
-        "sudoku-multi-solver"
+        "solver",
+        "puzzle",
+        "puzzle-solver",
+        "sudoku-variants",
+        "irregular-sudoku",
+        "jigsaw-sudoku",
+        "mini-sudoku",
+        "4x4",
+        "6x6",
+        "9x9",
+        "12x12",
+        "16x16",
+        "hexadoku",
+        "backtracking",
+        "graph-coloring",
+        "dsatur",
+        "constraint-satisfaction",
+        "browser",
+        "typescript",
+        "zero-dependency"
     ],
     "main": "lib/sudoku-multi-solver.js",
     "module": "lib/sudoku-multi-solver.mjs",
     "types": "types/index.d.cts",
+    "sideEffects": false,
     "exports": {
         ".": {
             "import": {
@@ -64,7 +82,8 @@
         "lint": "eslint . --fix",
         "format": "prettier --write .",
         "generate-changelog": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0",
-        "generate-pattern-regions": "ts-node scripts/generate-pattern-regions.ts && prettier --write src/pattern-regions.ts"
+        "generate-pattern-regions": "ts-node scripts/generate-pattern-regions.ts && prettier --write src/pattern-regions.ts",
+        "generate-docs": "ts-node scripts/generate-docs.ts && prettier --write docs/supported-patterns.md"
     },
     "devDependencies": {
         "@rollup/plugin-replace": "^5.0.2",

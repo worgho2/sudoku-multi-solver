@@ -3,7 +3,7 @@ description: File a bug report
 title: '[Bug]: '
 labels: [bug]
 assignees:
-  - octocat
+  - worgho2
 body:
   - type: markdown
     attributes:
@@ -41,8 +41,8 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: 'Add information about OS, Package, Version'
-      placeholder: 'OS: macOS, Package: sudoku-multi-solver, Version: 4.0.1'
+      description: 'Add information about OS, runtime (Node.js version or browser), package version and pattern'
+      placeholder: 'OS: macOS, Runtime: Node.js 20, Version: 2.1.0, Pattern: 9_regular'
       value: 'environment'
     validations:
       required: true
@@ -56,7 +56,7 @@ body:
     id: terms
     attributes:
       label: Code of Conduct
-      description: By submitting this issue, you agree to follow our [Code of Conduct](https://github.com/worgho2/sudoku-multi-solver/blob/main/CODE_OF_CONDUCT.md)
+      description: By submitting this issue, you agree to follow our [Code of Conduct](https://github.com/worgho2/sudoku-multi-solver/blob/main/.github/CODE_OF_CONDUCT.md)
       options:
         - label: I agree to follow this project's Code of Conduct
           required: true

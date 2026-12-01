@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132" role="img">
+<title>4x4 Regular sudoku pattern (4_regular): 2×2 blocks</title>
+<rect width="132" height="132" fill="#ffffff"/>
+<path fill="#dbeafe" d="M2 2h32v32h-32zM34 2h32v32h-32zM2 34h32v32h-32zM34 34h32v32h-32zM66 66h32v32h-32zM98 66h32v32h-32zM66 98h32v32h-32zM98 98h32v32h-32z"/>
+<path fill="#fde68a" d="M66 2h32v32h-32zM98 2h32v32h-32zM66 34h32v32h-32zM98 34h32v32h-32zM2 66h32v32h-32zM34 66h32v32h-32zM2 98h32v32h-32zM34 98h32v32h-32z"/>
+<path d="M34 2V130M2 34H130M66 2V130M2 66H130M98 2V130M2 98H130" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M66 2V34M2 66H34M66 34V66M34 66H66M66 66H98M98 66H130M66 66V98M66 98V130" stroke="#0f172a" stroke-width="3" stroke-linecap="square"/>
+<rect x="2" y="2" width="128" height="128" fill="none" stroke="#0f172a" stroke-width="3"/>
+</svg>
