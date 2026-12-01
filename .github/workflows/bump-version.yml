@@ -15,16 +15,32 @@ on:
 jobs:
   bump-version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
     steps:
+      # Uses the default GITHUB_TOKEN (persisted by checkout) to push, no deploy key needed
       - uses: actions/checkout@v3
-        with:
-          ssh-key: ${{ secrets.DEPLOY_KEY }}
       - uses: actions/setup-node@v3
         with:
           node-version: 16
-      - run: |
+      - id: bump
+        run: |
           git config user.name '${{ secrets.MAINTAINER_NAME }}'
           git config user.email '${{ secrets.MAINTAINER_EMAIL }}'
           npm ci
-          npm version ${{ github.event.inputs.version }}
+          tag=$(npm version ${{ github.event.inputs.version }})
           git push origin main --follow-tags
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  # Pushes made with GITHUB_TOKEN do not trigger other workflows, so the tag push above
+  # will not start "Create Release" on its own: call it explicitly
+  create-release:
+    needs: bump-version
+    permissions:
+      contents: write
+    uses: ./.github/workflows/create-release.yml
+    with:
+      tag: ${{ needs.bump-version.outputs.tag }}
+    secrets: inherit
