@@ -1,3 +1,7 @@
+## [2.0.8](https://github.com/worgho2/sudoku-multi-solver/compare/v2.0.7...v2.0.8) (2026-12-02)
+
+
+
 ## [2.0.7](https://github.com/worgho2/sudoku-multi-solver/compare/v2.0.6...v2.0.7) (2026-12-01)
 
 
